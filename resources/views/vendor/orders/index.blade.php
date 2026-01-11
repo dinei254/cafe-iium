@@ -103,12 +103,21 @@
                             @foreach ($order->items as $item)
                                 <div class="flex items-center justify-between bg-gray-50 rounded-xl p-4 border border-gray-100 hover:border-indigo-200 transition-colors">
                                     <div class="flex items-center gap-4">
-                                        {{-- Item Icon --}}
-                                        <div class="w-12 h-12 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                                            </svg>
-                                        </div>
+                                       {{-- Item Image --}}
+                                    <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                                        @if ($item->menuItem && $item->menuItem->image)
+                                            <img
+                                                src="{{ asset('storage/' . $item->menuItem->image) }}"
+                                                alt="{{ $item->menuItem->name }}"
+                                                class="w-full h-full object-cover"
+                                            >
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+                                                No Image
+                                            </div>
+                                        @endif
+                                    </div>
+
 
                                         {{-- Item Details --}}
                                         <div>

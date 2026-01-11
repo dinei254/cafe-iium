@@ -10,6 +10,7 @@ use App\Http\Controllers\Vendor\OrderController as VendorOrderController;
 use App\Http\Controllers\Vendor\MenuController as VendorMenuController;
 use App\Http\Controllers\Vendor\CategoryController as VendorCategoryController;
 use App\Http\Controllers\Vendor\CafeteriaController as VendorCafeteriaController;
+use App\Http\Controllers\ReviewController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,10 +60,13 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/checkout', [CartController::class, 'checkout'])
         ->name('checkout');
+    
+     Route::post('/cart/remove/{id}', [CartController::class, 'remove'])
+    ->middleware(['auth', 'role:customer'])
+    ->name('cart.remove');
 });
 
 /*
-|--------------------------------------------------------------------------
 | Customer Orders
 |--------------------------------------------------------------------------
 */
@@ -71,6 +75,20 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         return view('customer.orders');
     })->name('orders');
 });
+
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/reviews/create/{menuItem}', [ReviewController::class, 'create'])
+        ->name('reviews.create');
+
+    Route::post('/reviews', [ReviewController::class, 'store'])
+        ->name('reviews.store');
+});
+Route::post('/orders/{order}/cancel',
+    [\App\Http\Controllers\OrderController::class, 'cancel']
+)->middleware(['auth', 'role:customer'])
+ ->name('orders.cancel');
+
 
 /*
 |--------------------------------------------------------------------------
@@ -123,12 +141,9 @@ Route::middleware(['auth', 'role:vendor', 'vendor.cafeteria'])->group(function (
         [VendorMenuController::class, 'toggleStatus']
     )->name('vendor.menu.toggle');
 
-    // Vendor Categories
-    // Route::get('/vendor/categories', [VendorCategoryController::class, 'index'])
-    //     ->name('vendor.categories');
+  
 
-    // Route::post('/vendor/categories', [VendorCategoryController::class, 'store'])
-    //     ->name('vendor.categories.store');
+
 });
 
 /*

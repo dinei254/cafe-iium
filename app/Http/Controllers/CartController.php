@@ -23,6 +23,7 @@ class CartController extends Controller
                 'name' => $item->name,
                 'price' => $item->price,
                 'quantity' => 1,
+                'image' => $item->image,
             ];
         }
 
@@ -76,4 +77,16 @@ public function checkout()
 
     return redirect()->route('orders')->with('success', 'Order placed successfully');
 }
+public function remove($id)
+{
+    $cart = session()->get('cart', []);
+
+    if (isset($cart[$id])) {
+        unset($cart[$id]);
+        session()->put('cart', $cart);
+    }
+
+    return redirect()->route('cart.index');
+}
+
 }

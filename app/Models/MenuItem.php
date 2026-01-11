@@ -24,4 +24,9 @@ class MenuItem extends Model
     {
         return $this->belongsTo(\App\Models\Category::class);
     }
+    public function reviews()
+{
+    return $this->hasMany(Review::class);
+}
+
 }

@@ -1,18 +1,20 @@
 <x-app-layout>
     <div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-12">
-        <div class="max-w-5xl mx-auto px-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             {{-- Header --}}
             <div class="mb-8">
                 <div class="flex items-center gap-3 mb-2">
-                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                    <div class="w-12 h-12 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
                     </div>
-                    <h1 class="text-4xl font-bold text-gray-900">Your Cart</h1>
+                    <div>
+                        <h1 class="text-4xl font-bold text-gray-900">Your Cart</h1>
+                        <p class="text-gray-600 mt-1">Review your items before checkout</p>
+                    </div>
                 </div>
-                <p class="text-gray-600 ml-13">Review your items before checkout</p>
             </div>
 
             @if (count($cart) > 0)
@@ -22,59 +24,86 @@
                     <div class="lg:col-span-2 space-y-4">
                         @php $total = 0; @endphp
 
-                        @foreach ($cart as $item)
+                        @foreach ($cart as $id => $item)
                             @php
                                 $subtotal = $item['price'] * $item['quantity'];
                                 $total += $subtotal;
                             @endphp
 
-                            <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 group">
-                                <div class="p-6">
-                                    <div class="flex items-start gap-6">
+                            <div class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-200 group">
+                                <div class="p-5">
+                                    <div class="flex items-start gap-5">
                                         
-                                        {{-- Item Image Placeholder --}}
-                                        <div class="w-24 h-24 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-xl flex-shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform">
-                                            <svg class="w-12 h-12 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                                            </svg>
+                                        {{-- Item Image --}}
+                                        <div class="flex-shrink-0">
+                                            @if (!empty($item['image']))
+                                                <img
+                                                    src="{{ asset('storage/' . $item['image']) }}"
+                                                    alt="{{ $item['name'] }}"
+                                                    class="w-24 h-24 object-cover rounded-xl border-2 border-gray-100 group-hover:border-indigo-200 transition-colors duration-300"
+                                                >
+                                            @else
+                                                <div class="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center border-2 border-gray-100">
+                                                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                                    </svg>
+                                                </div>
+                                            @endif
                                         </div>
 
                                         {{-- Item Details --}}
                                         <div class="flex-1 min-w-0">
-                                            <h2 class="text-lg font-bold text-gray-900 mb-1 truncate">
-                                                {{ $item['name'] }}
-                                            </h2>
-                                            
-                                            <div class="flex items-center gap-2 mb-3">
-                                                <span class="text-sm text-gray-600">Unit Price:</span>
-                                                <span class="text-lg font-semibold text-indigo-600">
-                                                    RM {{ number_format($item['price'], 2) }}
-                                                </span>
+                                            <div class="flex items-start justify-between gap-4 mb-3">
+                                                <h2 class="text-lg font-bold text-gray-900 line-clamp-2">
+                                                    {{ $item['name'] }}
+                                                </h2>
+                                                
+                                                 {{-- Remove Button --}}
+                                                <form action="{{ route('cart.remove', $id) }}" method="POST" onsubmit="return confirm('Remove this item from cart?')">
+                                                    @csrf
+                                                    <button
+                                                        type="submit"
+                                                        class="text-red-600 hover:text-white hover:bg-red-600 font-medium text-sm transition-all duration-200 border-2 border-red-600 px-4 py-2 rounded-lg"
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                </form>
                                             </div>
-
-                                            {{-- Quantity Display --}}
-                                            <div class="flex items-center gap-3">
-                                                <span class="text-sm text-gray-600">Quantity:</span>
-                                                <div class="flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-2 border border-gray-200">
-                                                    <span class="text-sm font-semibold text-gray-700">
-                                                        {{ $item['quantity'] }}
-                                                    </span>
-                                                    <span class="text-xs text-gray-500">
-                                                        {{ $item['quantity'] > 1 ? 'items' : 'item' }}
+                                            
+                                            {{-- Price and Quantity --}}
+                                            <div class="flex flex-wrap items-center gap-4 mb-3">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-xs text-gray-500 uppercase tracking-wider">Price:</span>
+                                                    <span class="text-base font-semibold text-gray-700">
+                                                        RM {{ number_format($item['price'], 2) }}
                                                     </span>
                                                 </div>
+                                                
+                                                <div class="h-4 w-px bg-gray-300"></div>
+                                                
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-xs text-gray-500 uppercase tracking-wider">Qty:</span>
+                                                    <div class="bg-indigo-50 rounded-lg px-3 py-1 border border-indigo-100">
+                                                        <span class="text-sm font-bold text-indigo-700">
+                                                            {{ $item['quantity'] }}
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        {{-- Item Subtotal --}}
-                                        <div class="text-right flex-shrink-0">
-                                            <p class="text-xs text-gray-500 mb-1">Subtotal</p>
-                                            <p class="text-2xl font-bold text-gray-900">
-                                                RM {{ number_format($subtotal, 2) }}
-                                            </p>
+                                            {{-- Subtotal --}}
+                                            <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                                                <span class="text-sm text-gray-600">Item Subtotal:</span>
+                                                <span class="text-xl font-bold text-indigo-600">
+                                                    RM {{ number_format($subtotal, 2) }}
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- {{-- Hover Effect Indicator --}}
+                                <div class="h-1 bg-gradient-to-r from-indigo-500 to-purple-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div> -->
                             </div>
                         @endforeach
                     </div>
@@ -108,7 +137,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                             </svg>
                                         </span>
-                                        <span class="font-semibold">RM 0.00</span>
+                                        <span class="font-semibold text-green-600">RM 0.00</span>
                                     </div>
 
                                     <div class="border-t border-gray-200 pt-4">
@@ -161,7 +190,7 @@
                 {{-- Empty Cart State --}}
                 <div class="bg-white rounded-2xl shadow-md p-16 text-center">
                     <div class="max-w-md mx-auto">
-                        <div class="w-32 h-32 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <div class="w-32 h-32 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
                             <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>
